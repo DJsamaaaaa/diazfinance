@@ -1,0 +1,104 @@
+rules_version = '2';
+
+// Architecture note: every write goes through Next.js server code using the
+// Admin SDK (which bypasses these rules) after server-side authorization and
+// zod validation. These rules are the second layer: they deny ALL client
+// writes and allow client reads only for active, signed-in family members.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- helpers -----------------------------------------------------
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Role + family are set as custom claims by the server only.
+    function hasClaims() {
+      return signedIn()
+        && request.auth.token.role in ['admin', 'member']
+        && request.auth.token.familyId is string;
+    }
+
+    function isAdmin() {
+      return hasClaims() && request.auth.token.role == 'admin';
+    }
+
+    // A deactivated account must lose access immediately, even if its ID
+    // token has not expired yet, so confirm status on the user document.
+    function isActive() {
+      return hasClaims()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active';
+    }
+
+    function inFamily(data) {
+      return data.familyId == request.auth.token.familyId;
+    }
+
+    // ---- collections -------------------------------------------------
+
+    // Account profiles: admin reads all in their family; a member reads only
+    // their own profile. No client writes (prevents self-promotion).
+    match /users/{uid} {
+      allow read: if isActive()
+        && inFamily(resource.data)
+        && (isAdmin() || request.auth.uid == uid);
+      allow write: if false;
+    }
+
+    // Family workspace data readable by every active member.
+    match /familyMembers/{id} {
+      allow read: if isActive() && inFamily(resource.data);
+      allow write: if false;
+    }
+
+    // Phase 2 financial records: readable by every active family member, written
+    // only by server code (which authorizes ownership and validates amounts).
+    match /incomeTransactions/{id} {
+      allow read: if isActive() && inFamily(resource.data);
+      allow write: if false;
+    }
+    match /expenses/{id} {
+      allow read: if isActive() && inFamily(resource.data);
+      allow write: if false;
+    }
+    match /bills/{id} {
+      allow read: if isActive() && inFamily(resource.data);
+      allow write: if false;
+    }
+    match /billInstances/{id} {
+      allow read: if isActive() && inFamily(resource.data);
+      allow write: if false;
+    }
+    // Savings moves are written by Phase 4 server code; clients may only read their family's.
+    match /savingsTransactions/{id} {
+      allow read: if isActive() && inFamily(resource.data);
+      allow write: if false;
+    }
+    match /billPayments/{id} {
+      allow read: if isActive() && inFamily(resource.data);
+      allow write: if false;
+    }
+
+    match /financialSettings/{id} {
+      allow read: if isActive() && id == request.auth.token.familyId;
+      allow write: if false;
+    }
+
+    // Audit logs: admin-only, immutable from the client.
+    match /auditLogs/{id} {
+      allow read: if isAdmin() && isActive() && inFamily(resource.data);
+      allow write: if false;
+    }
+
+    // Internal username -> uid index. Never exposed to clients.
+    match /usernames/{name} {
+      allow read, write: if false;
+    }
+
+    // Default deny for everything else (including collections added in later phases
+    // until their rules are written deliberately).
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

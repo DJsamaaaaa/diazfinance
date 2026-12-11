@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T00:00:00.000Z",
+  "title": "Design System: Diaz Finance",
+  "extensions": {
+    "colorMeta": {
+      "primary": { "role": "primary", "displayName": "Ledger Gold", "canonical": "oklch(0.8 0.125 92)", "tonalRamp": ["oklch(0.2 0.03 92)", "oklch(0.32 0.06 92)", "oklch(0.45 0.09 92)", "oklch(0.58 0.11 92)", "oklch(0.7 0.125 92)", "oklch(0.8 0.125 92)", "oklch(0.89 0.09 93)", "oklch(0.95 0.04 94)"] },
+      "positive": { "role": "secondary", "displayName": "Money Green", "canonical": "oklch(0.78 0.16 150)", "tonalRamp": ["oklch(0.2 0.04 150)", "oklch(0.32 0.07 150)", "oklch(0.45 0.1 150)", "oklch(0.58 0.14 150)", "oklch(0.7 0.16 150)", "oklch(0.78 0.16 150)", "oklch(0.88 0.11 150)", "oklch(0.95 0.04 150)"] },
+      "negative": { "role": "secondary", "displayName": "Money Red", "canonical": "oklch(0.72 0.18 25)", "tonalRamp": ["oklch(0.2 0.05 25)", "oklch(0.32 0.09 25)", "oklch(0.45 0.13 25)", "oklch(0.58 0.17 25)", "oklch(0.66 0.18 25)", "oklch(0.72 0.18 25)", "oklch(0.85 0.1 25)", "oklch(0.95 0.03 25)"] },
+      "ground": { "role": "neutral", "displayName": "Warm Charcoal", "canonical": "oklch(0.195 0.007 85)", "tonalRamp": ["oklch(0.15 0.005 85)", "oklch(0.165 0.007 85)", "oklch(0.195 0.007 85)", "oklch(0.235 0.009 85)", "oklch(0.275 0.009 85)", "oklch(0.34 0.012 88)", "oklch(0.56 0.016 88)", "oklch(0.74 0.012 90)"] },
+      "card": { "role": "neutral", "displayName": "Card Charcoal", "canonical": "oklch(0.235 0.009 85)", "tonalRamp": ["oklch(0.165 0.007 85)", "oklch(0.195 0.007 85)", "oklch(0.235 0.009 85)", "oklch(0.255 0.01 85)", "oklch(0.275 0.009 85)", "oklch(0.29 0.011 85)", "oklch(0.3 0.03 92)", "oklch(0.34 0.012 88)"] },
+      "foreground": { "role": "neutral", "displayName": "Bone White", "canonical": "oklch(0.965 0.006 90)", "tonalRamp": ["oklch(0.42 0.02 90)", "oklch(0.56 0.016 88)", "oklch(0.65 0.014 90)", "oklch(0.74 0.012 90)", "oklch(0.82 0.01 90)", "oklch(0.9 0.008 90)", "oklch(0.94 0.007 90)", "oklch(0.965 0.006 90)"] },
+      "glow": { "role": "neutral", "displayName": "Rising Glow", "canonical": "oklch(0.5 0.092 92)", "tonalRamp": ["oklch(0.25 0.04 92)", "oklch(0.32 0.055 92)", "oklch(0.4 0.075 92)", "oklch(0.5 0.092 92)", "oklch(0.55 0.1 92)", "oklch(0.6 0.108 92)", "oklch(0.66 0.115 92)", "oklch(0.72 0.12 92)"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The auth page promise only." },
+      "headline": { "displayName": "Headline", "purpose": "Page titles via PageHeader." },
+      "title": { "displayName": "Title", "purpose": "Card titles." },
+      "body": { "displayName": "Body", "purpose": "Descriptions, table text, inputs." },
+      "label": { "displayName": "Label", "purpose": "Nav items, field labels, buttons." }
+    },
+    "shadows": [
+      { "name": "card-ring", "value": "0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent)", "purpose": "Card edge: a hairline ring, not a shadow." },
+      { "name": "focus-ring", "value": "0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent)", "purpose": "Gold focus ring on buttons and fields." },
+      { "name": "art-card-back", "value": "0 18px 30px -12px rgb(0 0 0 / 0.6)", "purpose": "Decorative auth card art only; not a UI shadow." },
+      { "name": "art-card-front", "value": "0 24px 40px -14px rgb(0 0 0 / 0.75)", "purpose": "Decorative auth card art only; not a UI shadow." }
+    ],
+    "motion": [
+      { "name": "sparkle-pulse", "value": "4.5s cubic-bezier(0.22, 1, 0.36, 1) infinite", "purpose": "Slow twinkle on the sparkle ornament; off under reduced motion." },
+      { "name": "nav-transition", "value": "colors 150ms", "purpose": "Nav row hover and active tint." },
+      { "name": "press", "value": "translateY(1px)", "purpose": "Button active press-down." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Gold solid fill for the main action on a screen.",
+      "html": "<button class=\"ds-btn-primary\">Save changes</button>",
+      "css": ".ds-btn-primary { background: var(--primary, oklch(0.8 0.125 92)); color: oklch(0.2 0.02 85); height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: 0.3rem; font: 600 14px 'Space Grotesk', system-ui, sans-serif; cursor: pointer; transition: all 150ms; } .ds-btn-primary:hover { background: color-mix(in oklch, oklch(0.8 0.125 92), white 12%); } .ds-btn-primary:focus-visible { outline: none; border-color: oklch(0.8 0.125 92); box-shadow: 0 0 0 3px color-mix(in oklch, oklch(0.8 0.125 92) 50%, transparent); } .ds-btn-primary:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Gold outline for the secondary action beside a primary.",
+      "html": "<button class=\"ds-btn-outline\">Cancel</button>",
+      "css": ".ds-btn-outline { background: transparent; color: oklch(0.965 0.006 90); height: 36px; padding: 0 14px; border: 1px solid color-mix(in oklch, oklch(0.8 0.125 92) 70%, transparent); border-radius: 0.3rem; font: 500 14px 'Space Grotesk', system-ui, sans-serif; cursor: pointer; transition: all 150ms; } .ds-btn-outline:hover { border-color: oklch(0.8 0.125 92); background: color-mix(in oklch, oklch(0.8 0.125 92) 10%, transparent); } .ds-btn-outline:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, oklch(0.8 0.125 92) 50%, transparent); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Opaque charcoal surface with a hairline ring and no shadow.",
+      "html": "<div class=\"ds-card\"><p class=\"ds-card-title\">Balance available</p><p class=\"ds-card-figure\">₱12,480.00</p></div>",
+      "css": ".ds-card { background: oklch(0.235 0.009 85); color: oklch(0.965 0.006 90); border-radius: 0.42rem; padding: 16px; box-shadow: 0 0 0 1px color-mix(in oklch, oklch(0.965 0.006 90) 10%, transparent); font-family: 'Space Grotesk', system-ui, sans-serif; } .ds-card-title { margin: 0; font-size: 16px; font-weight: 500; } .ds-card-figure { margin: 8px 0 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: oklch(0.78 0.16 150); }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Transparent field with a bright stroke and gold focus ring; error in money red.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-label\">Email</span><input class=\"ds-input\" placeholder=\"name@example.com\"></label>",
+      "css": ".ds-field { display: grid; gap: 6px; font-family: 'Space Grotesk', system-ui, sans-serif; color: oklch(0.965 0.006 90); } .ds-label { font-size: 14px; font-weight: 500; } .ds-input { height: 32px; padding: 4px 10px; background: color-mix(in oklch, oklch(0.56 0.016 88) 30%, transparent); color: inherit; border: 1px solid oklch(0.56 0.016 88); border-radius: 0.3rem; font: 14px 'Space Grotesk', system-ui, sans-serif; caret-color: oklch(0.8 0.125 92); outline: none; transition: colors 150ms; } .ds-input::placeholder { color: oklch(0.74 0.012 90); } .ds-input:focus-visible { border-color: oklch(0.8 0.125 92); box-shadow: 0 0 0 3px color-mix(in oklch, oklch(0.8 0.125 92) 50%, transparent); }"
+    },
+    {
+      "name": "Sidebar Nav Item",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Row with a line icon; current page gets an olive-gold tint, pale-gold text and a gold icon.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item ds-active\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"9\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"5\"/><rect x=\"14\" y=\"12\" width=\"7\" height=\"9\"/><rect x=\"3\" y=\"16\" width=\"7\" height=\"5\"/></svg>Dashboard</a><a class=\"ds-nav-item\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 17l6-6 4 4 8-8\"/></svg>Income</a></nav>",
+      "css": ".ds-nav { display: grid; gap: 2px; width: 220px; padding: 8px; background: oklch(0.165 0.007 85); font-family: 'Space Grotesk', system-ui, sans-serif; } .ds-nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 0.24rem; font-size: 14px; font-weight: 500; text-decoration: none; color: color-mix(in oklch, oklch(0.9 0.008 90) 75%, transparent); transition: colors 150ms; } .ds-nav-item svg { color: color-mix(in oklch, oklch(0.9 0.008 90) 60%, transparent); } .ds-nav-item:hover { background: color-mix(in oklch, oklch(0.255 0.025 92) 60%, transparent); color: oklch(0.9 0.008 90); } .ds-nav-item:hover svg { color: oklch(0.8 0.125 92); } .ds-nav-item.ds-active { background: oklch(0.255 0.025 92); color: oklch(0.95 0.04 94); } .ds-nav-item.ds-active svg { color: oklch(0.8 0.125 92); } .ds-nav-item:focus-visible { outline: 2px solid oklch(0.8 0.125 92); }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "card",
+      "description": "Outline badge; active uses money green, inactive uses muted grey.",
+      "html": "<span class=\"ds-badge ds-badge-active\">Active</span> <span class=\"ds-badge ds-badge-off\">Inactive</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; border: 1px solid; font: 500 12px 'Space Grotesk', system-ui, sans-serif; } .ds-badge-active { color: oklch(0.78 0.16 150); border-color: color-mix(in oklch, oklch(0.78 0.16 150) 30%, transparent); background: color-mix(in oklch, oklch(0.78 0.16 150) 10%, transparent); } .ds-badge-off { color: oklch(0.74 0.012 90); border-color: color-mix(in oklch, oklch(0.74 0.012 90) 30%, transparent); background: oklch(0.275 0.009 85); }"
+    },
+    {
+      "name": "Sparkle",
+      "kind": "custom",
+      "refersTo": "button-primary",
+      "description": "The four-point gold ornament; twinkles slowly, still under reduced motion.",
+      "html": "<svg class=\"ds-sparkle\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"28\" height=\"28\"><path d=\"M12 0C12.8 7 17 11.2 24 12C17 12.8 12.8 17 12 24C11.2 17 7 12.8 0 12C7 11.2 11.2 7 12 0Z\"/></svg>",
+      "css": ".ds-sparkle { fill: oklch(0.8 0.125 92); animation: ds-sparkle-pulse 4.5s cubic-bezier(0.22, 1, 0.36, 1) infinite; } @keyframes ds-sparkle-pulse { 0%, 100% { opacity: 0.55; transform: scale(0.92) rotate(0deg); } 50% { opacity: 1; transform: scale(1.06) rotate(8deg); } } @media (prefers-reduced-motion: reduce) { .ds-sparkle { animation: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Gold Ledger at Night",
+    "overview": "A household ledger kept after dark: warm near-black charcoal ground, opaque cards one step lighter, and a single gold voice that says \"act here\" or \"you are here\". Behind everything a fixed olive-gold glow rises from the bottom edge, like a lamp under the desk. The look is pinned by the user's reference image (dark charcoal, gold, Space Grotesk, four-point sparkle); the reference's brand \"Dilocash\" is not used.\n\nDensity is calm and compact: small corner radii (0.3rem base), thin hairline rings instead of shadows, generous gaps between cards. Money legibility outranks decoration, so every card is opaque and the glow never sits behind figures. The sparkle is the one ornament and appears sparingly.",
+    "keyCharacteristics": [
+      "Warm charcoal (hue ~85) ground, never pure black or cool grey.",
+      "Gold is a scarce voice: primary actions, current nav, focus rings, titles.",
+      "Green and red belong to money alone.",
+      "Flat tonal layering with a 10% foreground ring; no drop shadows on UI.",
+      "One typeface, Space Grotesk, with weight and tight tracking doing the hierarchy.",
+      "Dark only: :root and .dark share one palette and color-scheme: dark."
+    ],
+    "rules": [
+      { "name": "The Money Hues Rule", "body": "Green (positive) and red (negative) mean money or overdue and nothing else. Gold never signals money state, and green or red never decorate.", "section": "colors" },
+      { "name": "The One Gold Voice Rule", "body": "Gold is reserved for primary actions, the current nav item, focus rings and titles. A screen that needs a second emphasis uses weight or foreground contrast, not another hue.", "section": "colors" },
+      { "name": "The Opaque Card Rule", "body": "Cards are solid. The glow lives only on the body backdrop and never shows through a figure.", "section": "colors" },
+      { "name": "The Plain Label Rule", "body": "Section and field labels are ordinary sentence-case text. No kickers, eyebrows, uppercase tracked captions or section numerals above headings.", "section": "typography" },
+      { "name": "The Tabular Money Rule", "body": "Tables and [data-tabular] use tabular numerals so amounts align.", "section": "typography" },
+      { "name": "The Flat-At-Rest Rule", "body": "UI surfaces have no drop shadows. State is shown by tint, border color, and a 3px ring on focus.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use primary gold only for primary actions, current nav, focus rings and titles.",
+      "Do show positive money in positive green and negative or overdue in negative red.",
+      "Do layer surfaces tonally: sidebar, ground, card, popover, each opaque.",
+      "Do keep radii small (0.3rem base) and use the 10% foreground ring for card edges.",
+      "Do use the sparkle as the one ornament, sparingly, with aria-hidden.",
+      "Do write labels as plain sentence-case text, and keep text contrast at WCAG AA on charcoal."
+    ],
+    "donts": [
+      "Don't use gold for money or status, and don't use green or red as decoration.",
+      "Don't add kickers, eyebrows, uppercase tracked section labels or section numerals.",
+      "Don't put drop shadows on UI surfaces or let the glow show behind figures.",
+      "Don't copy the reference's brand \"Dilocash\", its name, logo or its user-count claims.",
+      "Don't add a second typeface or a light theme; the world is dark only."
+    ]
+  }
+}

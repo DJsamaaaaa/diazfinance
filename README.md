@@ -1,0 +1,39 @@
+# Diaz Finance
+
+Private household finance tracker (₱). Next.js 16 · TypeScript · Tailwind · shadcn/ui · Firebase Auth + Firestore.
+Runs on Firebase's free plan. Design and data model: [docs/architecture.md](docs/architecture.md).
+
+**Status:** Phase 1 (foundation, auth/RBAC, user & family-member management, security rules) and
+Phase 2 (income, expenses, bills with partial payments, recurring bill generation, balance calculation logic) and
+Phase 3 (dashboard with charts, eight reports, CSV export) are built and tested.
+Savings, audit-log viewer, notifications and settings are later phases.
+
+## Run locally (no Firebase account needed)
+
+Requires Node 20+ and Java 21+ (for the emulators).
+
+```bash
+npm install
+npm run emulators        # terminal 1 — Auth + Firestore emulators (data persists in .emulator-data)
+npm run seed:admin       # once — creates the admin from ADMIN_* in .env.local
+npm run dev              # terminal 2 — http://localhost:3000
+```
+
+Dev admin (from `.env.local`): username `admin`, password `ChangeMe-Dev-2026!`. Change these before any real use.
+
+## Tests
+
+```bash
+npm test                 # unit (money maths)
+npm run test:rules       # Firestore security rules, in the emulator
+npm run test:integration # account service vs. Auth+Firestore emulators
+npm run test:all
+```
+
+The `test:*` emulator scripts start and stop the emulators themselves.
+
+## Key rules
+
+* Only an administrator can create accounts; there is no registration page.
+* All permissions are enforced on the server. Firestore rules additionally block every client write.
+* Money is integer centavos. Passwords live only in Firebase Auth.

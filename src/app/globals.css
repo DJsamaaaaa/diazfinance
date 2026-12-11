@@ -1,0 +1,202 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --font-display: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root,
+.dark {
+  color-scheme: dark;
+
+  /* Ground: warm near-black charcoal (hue ~85), cards one step lighter */
+  --background: oklch(0.195 0.007 85);
+  --foreground: oklch(0.965 0.006 90);
+  --card: oklch(0.235 0.009 85);
+  --card-foreground: oklch(0.965 0.006 90);
+  --popover: oklch(0.255 0.01 85);
+  --popover-foreground: oklch(0.965 0.006 90);
+
+  /* The single gold voice */
+  --primary: oklch(0.8 0.125 92);
+  --primary-foreground: oklch(0.2 0.02 85);
+  --secondary: oklch(0.29 0.011 85);
+  --secondary-foreground: oklch(0.965 0.006 90);
+  --muted: oklch(0.275 0.009 85);
+  --muted-foreground: oklch(0.74 0.012 90);
+  --accent: oklch(0.3 0.03 92);
+  --accent-foreground: oklch(0.93 0.07 94);
+
+  --destructive: oklch(0.72 0.17 25);
+  --border: oklch(0.34 0.012 88);
+  --input: oklch(0.56 0.016 88);
+  --ring: oklch(0.8 0.125 92);
+
+  /* Charts: gold first, then distinguishable hues that never reuse the semantic green/red */
+  --chart-1: oklch(0.8 0.125 92);
+  --chart-2: oklch(0.7 0.1 60);
+  --chart-3: oklch(0.72 0.09 200);
+  --chart-4: oklch(0.65 0.12 300);
+  --chart-5: oklch(0.85 0.04 90);
+
+  /* Money semantics (always these, never gold) */
+  --positive: oklch(0.78 0.16 150);
+  --negative: oklch(0.72 0.18 25);
+
+  --radius: 0.3rem;
+  --sidebar: oklch(0.165 0.007 85);
+  --sidebar-foreground: oklch(0.9 0.008 90);
+  --sidebar-primary: oklch(0.8 0.125 92);
+  --sidebar-primary-foreground: oklch(0.2 0.02 85);
+  --sidebar-accent: oklch(0.255 0.025 92);
+  --sidebar-accent-foreground: oklch(0.95 0.04 94);
+  --sidebar-border: oklch(0.3 0.012 88);
+  --sidebar-ring: oklch(0.8 0.125 92);
+
+  /* Olive-gold glow that rises from the bottom edge */
+  --glow: oklch(0.5 0.092 92);
+  --glow-bright: oklch(0.6 0.108 92);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    background: var(--background);
+  }
+  body {
+    @apply bg-transparent text-foreground;
+    font-feature-settings: "tnum" 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Fixed glow behind everything; cards are opaque so figures stay legible. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 70% at 65% 122%, color-mix(in oklch, var(--glow) 100%, transparent), transparent 72%),
+      radial-gradient(70% 55% at 100% 105%, color-mix(in oklch, var(--glow-bright) 60%, transparent), transparent 70%),
+      var(--background);
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  /* Browser surfaces themed from the palette */
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 40%, transparent);
+    color: var(--foreground);
+  }
+  input, textarea { caret-color: var(--primary); }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: oklch(0.42 0.02 90) transparent;
+  }
+  table, [data-tabular] {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline-color: var(--ring);
+  }
+}
+
+/* Slow twinkle for sparkle ornaments; off for reduced-motion users */
+@keyframes sparkle-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(0.92) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.06) rotate(8deg); }
+}
+.sparkle {
+  animation: sparkle-pulse 4.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sparkle { animation: none; }
+}
+
+/* Narrow screens: keep the glow to the bottom edge so copy never sits on the bright part. */
+@media (max-width: 1023px) {
+  body::before {
+    background:
+      radial-gradient(130% 38% at 60% 128%, color-mix(in oklch, var(--glow) 100%, transparent), transparent 72%),
+      radial-gradient(80% 30% at 100% 112%, color-mix(in oklch, var(--glow-bright) 55%, transparent), transparent 70%),
+      var(--background);
+  }
+}
+
+/* ---- Sign-in atmosphere ---- */
+.auth-grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: 0.05;
+  mix-blend-mode: soft-light;
+}
+
+/* Cards rise into place once, then drift gently. Entrance and drift live on
+   separate elements so the two animations never fight over one property. */
+@keyframes card-rise {
+  from { opacity: 0; translate: 0 36px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes card-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -9px; }
+}
+@keyframes seal-spin {
+  to { rotate: 360deg; }
+}
+.card-rise { animation: card-rise 900ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.card-drift { animation: card-drift 9s ease-in-out infinite; }
+.seal-spin { animation: seal-spin 28s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .card-rise, .card-drift, .seal-spin { animation: none; }
+}

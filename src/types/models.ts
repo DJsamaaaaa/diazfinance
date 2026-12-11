@@ -1,0 +1,128 @@
+export type AccountStatus = "active" | "inactive";
+
+export type UserRecord = {
+  uid: string;
+  familyId: string;
+  fullName: string;
+  username: string;
+  email: string;
+  role: "admin" | "member";
+  status: AccountStatus;
+  mustChangePassword: boolean;
+  familyMemberId: string | null;
+  createdAt: string; // ISO
+  updatedAt: string; // ISO
+  createdBy: string | null;
+};
+
+export type FamilyMemberRecord = {
+  id: string;
+  familyId: string;
+  fullName: string;
+  relationship: string;
+  phone: string;
+  email: string;
+  status: AccountStatus;
+  userId: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type SessionUser = {
+  uid: string;
+  familyId: string;
+  fullName: string;
+  username: string;
+  email: string;
+  role: "admin" | "member";
+  mustChangePassword: boolean;
+  familyMemberId: string | null;
+};
+
+// ---- Phase 2: financial records -------------------------------------------
+// Money is integer centavos. Transaction dates are "YYYY-MM-DD" calendar dates.
+
+export type TransactionBase = {
+  id: string;
+  familyId: string;
+  /** Centavos, always > 0. */
+  amount: number;
+  /** "YYYY-MM-DD". */
+  date: string;
+  description: string;
+  createdBy: string;
+  createdByName: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type IncomeRecord = TransactionBase & {
+  familyMemberId: string;
+  category: string;
+};
+
+export type ExpenseRecord = TransactionBase & {
+  name: string;
+  category: string;
+  /** Family member who paid. */
+  paidBy: string;
+};
+
+export type BillRecurrence = "monthly" | "once";
+
+/** A bill definition. What is owed in a given month is a BillInstanceRecord. */
+export type BillRecord = {
+  id: string;
+  familyId: string;
+  name: string;
+  category: string;
+  expectedAmount: number;
+  recurrence: BillRecurrence;
+  /** Monthly bills: day of month the bill falls due (31 clamps to month end). */
+  dueDay: number | null;
+  /** First month this bill applies ("YYYY-MM") for monthly; the due month for one-time. */
+  startMonth: string;
+  /** One-time bills: the due date. */
+  dueDate: string | null;
+  assignedMemberId: string | null;
+  description: string;
+  active: boolean;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** What is owed for one bill in one month. paidAmount is the sum of non-voided payments. */
+export type BillInstanceRecord = {
+  id: string;
+  familyId: string;
+  billId: string;
+  name: string;
+  category: string;
+  /** Due month, "YYYY-MM". */
+  month: string;
+  dueDate: string;
+  expectedAmount: number;
+  paidAmount: number;
+  assignedMemberId: string | null;
+  /** True once paidAmount >= expectedAmount. Lets us query what is still owed. */
+  settled: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type BillPaymentRecord = {
+  id: string;
+  familyId: string;
+  billInstanceId: string;
+  billId: string;
+  amount: number;
+  paymentDate: string;
+  method: string;
+  referenceNumber: string;
+  notes: string;
+  recordedBy: string;
+  recordedByName: string;
+  voided: boolean;
+  createdAt: string;
+};
