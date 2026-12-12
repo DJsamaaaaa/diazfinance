@@ -134,7 +134,17 @@ All amounts are integer centavos. No floating-point money anywhere. One module c
   - **Accepting changes balances** and creates a **repayment to track** for the borrower.
   - **The admin can see all requests**, not only the two people involved.
   - **The sender can cancel** a pending request.
-- Still open: should a pending request expire after some time? How should repayments be recorded (partial payments, like bills)?
+- **Two kinds of request** (2026-12-12). Example: Derrick needs money and asks Jeanie.
+  1. Derrick (the requester) chooses the kind when he sends it:
+     - **Important need, no repayment:** the money is given; nothing is paid back.
+     - **Needs repayment:** the money must be paid back.
+  2. Jeanie (the receiver) sees which kind it is. She cannot change the kind.
+  3. For a request that needs repayment, Jeanie **sets the repayment date** when she accepts. (No date for a no-repayment request.)
+  4. After Jeanie accepts (or denies), Derrick sees the result, and for a repayment request the date she set.
+  5. An accepted request **shows on Derrick's dashboard** (money received, and what he still owes and by when).
+- **No expiry:** a pending request stays open until the receiver answers or the sender cancels it. (Decided 2026-12-12.)
+- **Partial repayments allowed:** the borrower can pay back in parts, recorded like bill payments, until nothing is owed. (Decided 2026-12-12.)
+- Nothing in this feature is still open. Not built yet; scheduled after Phase 5 unless you say otherwise.
 - It would likely need a new collection (for example `memberRequests`) and an entry in the in-app notifications and the audit log.
 
 ---
