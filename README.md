@@ -5,8 +5,9 @@ Runs on Firebase's free plan. Design and data model: [docs/architecture.md](docs
 
 **Status:** Phase 1 (foundation, auth/RBAC, user & family-member management, security rules) and
 Phase 2 (income, expenses, bills with partial payments, recurring bill generation, balance calculation logic) and
-Phase 3 (dashboard with charts, eight reports, CSV export) are built and tested.
-Savings, audit-log viewer, notifications and settings are later phases.
+Phase 3 (dashboard with charts, eight reports, CSV export) and
+Phase 4 (savings goals, audit-log viewer, in-app notifications, settings) are built and tested.
+Final testing and deployment (Phase 5) are next.
 
 ## Run locally (no Firebase account needed)
 

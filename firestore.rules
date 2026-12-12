@@ -69,8 +69,12 @@ service cloud.firestore {
       allow read: if isActive() && inFamily(resource.data);
       allow write: if false;
     }
-    // Savings moves are written by Phase 4 server code; clients may only read their family's.
+    // Savings goals and moves are written by Phase 4 server code; clients may only read their family's.
     match /savingsTransactions/{id} {
+      allow read: if isActive() && inFamily(resource.data);
+      allow write: if false;
+    }
+    match /savingsGoals/{id} {
       allow read: if isActive() && inFamily(resource.data);
       allow write: if false;
     }

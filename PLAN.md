@@ -7,7 +7,7 @@ This file is the single overview: what the system is, the rules it follows, how 
 what is left, and how to ship it. Deeper technical detail lives in [docs/architecture.md](docs/architecture.md);
 product intent in [PRODUCT.md](PRODUCT.md); the look in [DESIGN.md](DESIGN.md).
 
-**Progress:** Phases 1, 2 and 3 are built and tested. Phases 4 and 5 are still to do.
+**Progress:** Phases 1, 2, 3 and 4 are built and tested. Phase 5 (final testing and deployment) is still to do.
 
 ---
 
@@ -41,9 +41,12 @@ product intent in [PRODUCT.md](PRODUCT.md); the look in [DESIGN.md](DESIGN.md).
 | Record / edit / delete anyone's income and expenses | yes | no |
 | Add / edit / pause / delete bills, record and void payments | yes | no (view only) |
 | Export reports to CSV | yes | yes |
+| View savings goals and their history | yes | yes |
+| Create / edit / archive / delete goals; deposit and withdraw | yes | no (view only) |
+| See in-app notifications | yes | yes |
 | Create, edit, deactivate, delete accounts; reset passwords | yes | no |
 | Manage family member profiles | yes | no |
-| View audit logs, change settings | yes (Phase 4) | no |
+| View audit logs, change settings | yes | no |
 
 A member's login must be **linked to a family member profile** before they can record anything.
 Deactivating an account takes effect on the next request.
@@ -98,13 +101,19 @@ All amounts are integer centavos. No floating-point money anywhere. One module c
   member contributions, annual summary. Filter by month, year, date range, family member.
 - CSV export of any report (exact decimals, spreadsheet-formula safe, sign-in required).
 
-### Phase 4: Savings and system management (next)
-- **Savings goals**: create goals with a target amount and target date; deposits and withdrawals; progress; history.
-  Saved in `savingsTransactions` (the dashboard already reads this collection). Savings never count as expenses.
-- **Audit log viewer** (admin only): filter by person, module, date. Writing audit entries already happens everywhere.
-- **Notifications, inside the app**: upcoming bills, overdue bills, unpaid reminders, payment confirmations.
-  Worked out when the page loads (no scheduler, no paid messaging service).
-- **Settings** (admin): opening balance and its date, workspace name. The balance already honours these fields.
+### Phase 4: Savings and system management (done)
+- **Savings goals** (`/savings`): goals with a target amount and optional target date; deposits and withdrawals; progress bar,
+  amount left, and about how much to set aside each month; per-goal history. Saved in `savingsGoals` + `savingsTransactions`
+  (the dashboard and balance already read the latter). Savings never count as expenses.
+  - Everyone can view; only the administrator can change anything.
+  - A goal's running total is updated in the same transaction as each entry, so two people acting at once cannot overdraw it.
+  - You cannot withdraw more than is saved, and cannot undo a deposit that was already partly withdrawn.
+  - A goal with history cannot be deleted, only archived (archived goals take no deposits but still count in total savings).
+- **Audit log viewer** (`/audit-logs`, admin only): newest first, 50 per page, filter by person, area and date range.
+- **Notifications, inside the app** (`/notifications` and the bell in the header): overdue bills, bills due within 7 days,
+  an unpaid summary, and payments recorded in the last 7 days. Worked out when the page loads (no scheduler, no paid messaging
+  service). The bell badge counts overdue and due-soon bills.
+- **Settings** (`/settings`, admin): workspace name (shown in the sidebar), opening balance, and the date counting starts.
 - **Not built:** receipt uploads (needs the paid plan). The expense form simply has no attachment field.
 
 ### Phase 5: Testing and deployment
@@ -113,6 +122,20 @@ All amounts are integer centavos. No floating-point money anywhere. One module c
 - Security pass: response security headers, review of every server action's permission check, login-attempt limits review.
 - Deploy to Vercel against a real Firebase project (checklist in section 8).
 - Short admin guide: creating the first accounts, linking members, monthly routine.
+
+### Future ideas (requested, not scheduled)
+
+**Member requests (borrow / lend between family members).** Requested 2026-12-12; to be built later, after Phase 4 at the earliest.
+- A family member can send a request to another family member, for example to borrow money.
+- The person who receives the request can **accept** or **deny** it.
+- Every request and its outcome (sent, accepted, denied, with who and when) is **recorded** and can be looked at later.
+- Decisions (2026-12-12):
+  - **Money only.** No items.
+  - **Accepting changes balances** and creates a **repayment to track** for the borrower.
+  - **The admin can see all requests**, not only the two people involved.
+  - **The sender can cancel** a pending request.
+- Still open: should a pending request expire after some time? How should repayments be recorded (partial payments, like bills)?
+- It would likely need a new collection (for example `memberRequests`) and an entry in the in-app notifications and the audit log.
 
 ---
 
@@ -149,7 +172,10 @@ app/ (pages and UI)
 | `/family-members` | Profiles |
 | `/users` | Accounts (admin) |
 | `/account` | Own account and password |
-| `/savings`, `/audit-logs`, `/settings` | Placeholders until Phase 4 |
+| `/savings` | Savings goals, deposits, withdrawals, history |
+| `/notifications` | Overdue, upcoming and unpaid bills; recent payments |
+| `/audit-logs` | Who did what, when (admin) |
+| `/settings` | Workspace name, opening balance (admin) |
 
 ---
 
@@ -163,14 +189,14 @@ Every document carries `familyId`. Money is integer centavos. Transaction dates 
 | `usernames/{name}` | Username to uid index (guarantees unique usernames); server-only | 1 |
 | `familyMembers` | People in the household, optional linked login | 1 |
 | `auditLogs` | Who did what, when; never holds secrets | 1 writes, 4 viewer |
-| `financialSettings/{familyId}` | Opening balance and date | 1 seed, 4 editor |
+| `financialSettings/{familyId}` | Workspace name, opening balance and date | 1 seed, 4 editor |
 | `incomeTransactions` | Income records | 2 |
 | `expenses` | Expense records | 2 |
 | `bills` | Bill definitions (name, amount, monthly or one-time, due day, assignee, active) | 2 |
 | `billInstances/{billId_YYYY-MM}` | What is owed for one bill in one month, with the running paid amount | 2 |
 | `billPayments` | Every payment; mistaken ones are voided, never deleted | 2 |
 | `savingsTransactions` | Savings deposits and withdrawals | 3 read, 4 write |
-| `savingsGoals` | Goal name, target, dates, status | 4 |
+| `savingsGoals` | Goal name, target amount and date, status, running saved amount | 4 |
 
 Categories (income, expense, bill, payment method) are fixed lists in code, not collections.
 Passwords exist only in Firebase Authentication, never in Firestore or the logs.
@@ -183,9 +209,9 @@ Composite indexes the app needs are in `firestore.indexes.json` and must be depl
 
 | Layer | Command | What it covers | Today |
 |---|---|---|---|
-| Unit | `npm test` | Money, dates, balance, series, reports, CSV, report parameters | 64 tests |
+| Unit | `npm test` | Money, dates, balance, series, reports, CSV, report parameters, savings progress, notifications, Phase 4 validation | 79 tests |
 | Security rules | `npm run test:rules` | Who can read or write each collection | 21 tests |
-| Integration | `npm run test:integration` | Accounts, income, expenses, bills, payments, balance, dashboard against the emulators | 51 tests |
+| Integration | `npm run test:integration` | Accounts, income, expenses, bills, payments, balance, dashboard, settings, savings, audit viewer, notifications against the emulators | 72 tests |
 | Browser (scripted) | run from the scratch folder | Real sign-in, forms, permissions, exports, phone layout | 95 checks across three suites |
 
 Also run `npm run typecheck` and `npm run lint`. `npm run test:all` runs the first three layers.
@@ -228,4 +254,6 @@ Dev admin comes from `.env.local` (`ADMIN_*`). Change it before real use.
 - A bill payment belongs to the household, not to one person, so member filters leave bill payments out.
 - Category lists are fixed in code. Adding a category means a small code change.
 - Single family workspace. Supporting several families would need per-family admin and signup rules.
-- Nothing is committed to git yet; commit when you are ready.
+- Savings are managed by the administrator only. Letting members add to their own goals would need a per-goal owner and rules like income and expenses have.
+- Notifications have no read/unread state: they are recomputed on every load, so they disappear when the bill is paid.
+- The audit viewer filters by person, area and dates, but not free-text search.

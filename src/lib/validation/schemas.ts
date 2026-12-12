@@ -191,3 +191,51 @@ export type ExpenseInput = z.infer<typeof expenseSchema>;
 export type BillCreateInput = z.infer<typeof billCreateSchema>;
 export type BillUpdateInput = z.infer<typeof billUpdateSchema>;
 export type BillPaymentInput = z.infer<typeof billPaymentSchema>;
+
+// ---- Phase 4: settings and savings ---------------------------------------------
+
+/** Peso text -> integer centavos, zero allowed (an opening balance may be nothing). */
+const amountOrZeroSchema = z
+  .string()
+  .trim()
+  .min(1, "Enter an amount, or 0")
+  .transform((v, ctx) => {
+    const centavos = parsePesoToCentavos(v);
+    if (centavos === null) {
+      ctx.addIssue({ code: "custom", message: "Enter an amount with at most 2 decimals" });
+      return z.NEVER;
+    }
+    return centavos;
+  });
+
+/** A calendar date, or blank meaning "none". */
+const optionalDate = z
+  .string()
+  .trim()
+  .transform((v) => (v === "" ? null : v))
+  .refine((v) => v === null || isValidDate(v), "Enter a valid date");
+
+export const settingsSchema = z.object({
+  workspaceName: text("Workspace name", 60),
+  openingBalance: amountOrZeroSchema,
+  openingBalanceDate: optionalDate.refine((v) => v === null || v <= todayLocal(), "Date cannot be in the future"),
+});
+
+export const savingsGoalSchema = z.object({
+  name: text("Goal name", 80),
+  targetAmount: amountSchema,
+  targetDate: optionalDate,
+  notes: description,
+});
+
+export const savingsMoveSchema = z.object({
+  goalId: idField("a goal"),
+  type: z.enum(["deposit", "withdrawal"]),
+  amount: amountSchema,
+  date: pastOrTodayDate,
+  note: description,
+});
+
+export type SettingsInput = z.infer<typeof settingsSchema>;
+export type SavingsGoalInput = z.infer<typeof savingsGoalSchema>;
+export type SavingsMoveInput = z.infer<typeof savingsMoveSchema>;

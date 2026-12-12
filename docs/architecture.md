@@ -39,7 +39,8 @@ All documents carry `familyId` (the single workspace id from `FAMILY_ID`). Times
 | `bills/{id}` | 2 | the *definition*: name, category, expectedAmount, recurrence (`monthly`/`once`), dueDay or dueDate, startMonth, assignedMemberId, active |
 | `billInstances/{billId_YYYY-MM}` | 2 | what is owed for one bill in one month: dueDate, expectedAmount, paidAmount (running total), settled. Deterministic id, so generating twice can never duplicate |
 | `billPayments/{id}` | 2 | billInstanceId, amount, paymentDate, method, referenceNumber, notes, recordedBy, voided (never deleted) |
-| `savingsTransactions` | 3 (read) / 4 (write) | familyId, goalId, type (`deposit`/`withdrawal`), amount, date. Phase 3 already reads it so the balance is right when Phase 4 starts writing |
+| `savingsTransactions` | 3 (read) / 4 (write) | familyId, goalId, type (`deposit`/`withdrawal`), amount, date, note, createdBy. Phase 3 reads it for the balance; Phase 4 writes it |
+| `savingsGoals` | 4 | familyId, name, targetAmount, targetDate, notes, status (`active`/`archived`), savedAmount (kept in step with the transactions inside one Firestore transaction) |
 | `budgets`, `savingsGoals` | 4 | savings tracked separately from expenses |
 
 Passwords are never stored in Firestore — Firebase Authentication owns them.

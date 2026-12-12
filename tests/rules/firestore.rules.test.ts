@@ -39,7 +39,7 @@ beforeEach(async () => {
     await setDoc(doc(db, "auditLogs/log1"), { familyId: FAMILY, action: "create" });
     await setDoc(doc(db, "usernames/member1"), { uid: "member1" });
     await setDoc(doc(db, `financialSettings/${FAMILY}`), { familyId: FAMILY });
-    for (const c of ["incomeTransactions", "expenses", "bills", "billInstances", "billPayments", "savingsTransactions"]) {
+    for (const c of ["incomeTransactions", "expenses", "bills", "billInstances", "billPayments", "savingsTransactions", "savingsGoals"]) {
       await setDoc(doc(db, c + "/a1"), { familyId: FAMILY, amount: 100 });
       await setDoc(doc(db, c + "/b1"), { familyId: "fam-b", amount: 100 });
     }
@@ -162,7 +162,7 @@ describe("default deny", () => {
 });
 
 describe("financial records (income, expenses, bills, instances, payments)", () => {
-  const COLLECTIONS = ["incomeTransactions", "expenses", "bills", "billInstances", "billPayments", "savingsTransactions"];
+  const COLLECTIONS = ["incomeTransactions", "expenses", "bills", "billInstances", "billPayments", "savingsTransactions", "savingsGoals"];
 
   it("active family members and admins can read their own family's records", async () => {
     for (const [uid, role] of [["admin1", "admin"], ["member1", "member"]] as const) {

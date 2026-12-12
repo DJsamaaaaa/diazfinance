@@ -126,3 +126,60 @@ export type BillPaymentRecord = {
   voided: boolean;
   createdAt: string;
 };
+
+// ---- Phase 4: savings, settings, audit -------------------------------------
+
+export type SavingsGoalStatus = "active" | "archived";
+
+/** A savings goal. `savedAmount` is kept equal to deposits minus withdrawals by the data layer. */
+export type SavingsGoalRecord = {
+  id: string;
+  familyId: string;
+  name: string;
+  /** Centavos, always > 0. */
+  targetAmount: number;
+  /** "YYYY-MM-DD" or null for an open-ended goal. */
+  targetDate: string | null;
+  notes: string;
+  status: SavingsGoalStatus;
+  /** Centavos set aside so far (deposits - withdrawals), never negative. */
+  savedAmount: number;
+  createdBy: string;
+  createdByName: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type SavingsMoveType = "deposit" | "withdrawal";
+
+export type SavingsTransactionRecord = {
+  id: string;
+  familyId: string;
+  goalId: string;
+  type: SavingsMoveType;
+  amount: number;
+  date: string;
+  note: string;
+  createdBy: string;
+  createdByName: string;
+  createdAt: string;
+};
+
+export type FinancialSettings = {
+  workspaceName: string;
+  /** Centavos. */
+  openingBalance: number;
+  /** Records dated before this are left out of the balance. Null = count everything. */
+  openingBalanceDate: string | null;
+};
+
+export type AuditEntry = {
+  id: string;
+  userId: string;
+  userName: string;
+  action: string;
+  module: string;
+  description: string;
+  targetId: string | null;
+  createdAt: string;
+};

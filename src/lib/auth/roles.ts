@@ -14,6 +14,7 @@ export type Permission =
   | "transactions:manageAll"
   | "transactions:manageOwn"
   | "bills:manage"
+  | "savings:manage"
   | "reports:read"
   | "finances:read";
 
@@ -27,6 +28,7 @@ const PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     "transactions:manageAll",
     "transactions:manageOwn",
     "bills:manage",
+    "savings:manage",
     "reports:read",
     "finances:read",
   ]),
