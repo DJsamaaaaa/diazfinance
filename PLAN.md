@@ -7,7 +7,7 @@ This file is the single overview: what the system is, the rules it follows, how 
 what is left, and how to ship it. Deeper technical detail lives in [docs/architecture.md](docs/architecture.md);
 product intent in [PRODUCT.md](PRODUCT.md); the look in [DESIGN.md](DESIGN.md).
 
-**Progress:** Phases 1, 2, 3 and 4 are built and tested. Phase 5 (final testing and deployment) is still to do.
+**Progress:** Phases 1 to 5 and the member-request (borrow / lend) feature are built and tested. Only the Vercel deployment is left, which the owner does last.
 
 ---
 
@@ -116,36 +116,43 @@ All amounts are integer centavos. No floating-point money anywhere. One module c
 - **Settings** (`/settings`, admin): workspace name (shown in the sidebar), opening balance, and the date counting starts.
 - **Not built:** receipt uploads (needs the paid plan). The expense form simply has no attachment field.
 
-### Phase 5: Testing and deployment
-- Re-run and extend: authentication, permission, calculation, security-rules and responsive tests.
-- Error handling: friendly error and not-found pages, clear messages for failed saves.
-- Security pass: response security headers, review of every server action's permission check, login-attempt limits review.
-- Deploy to Vercel against a real Firebase project (checklist in section 8).
-- Short admin guide: creating the first accounts, linking members, monthly routine.
+### Phase 5: Testing and deployment (built, except the Vercel deploy)
+- **Error handling (done):** friendly `error`, `global-error` and `not-found` pages. They show a short reference code, never the raw error.
+  Failed saves already show clear messages through the action layer.
+- **Security pass (done):**
+  - Response headers: a per-request nonce Content-Security-Policy (`src/proxy.ts`), plus `X-Content-Type-Options`, `X-Frame-Options`,
+    `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` and HSTS (`next.config.ts`). The CSP deliberately has no
+    `upgrade-insecure-requests`, because the app is also used over plain http on a home network.
+  - Every server action re-checks permission on the server; ownership rules sit in the data layer. A test now fails if any new action forgets.
+  - Login attempts: Firebase Auth throttles repeated wrong passwords and the app shows a "wait a few minutes" message. No separate limiter
+    is added, because in-memory counters do not work across serverless instances.
+  - The CSV export is permission-checked and neutralises spreadsheet formulas.
+- **Tests (done):** security and permission checks, an index-coverage test (the emulator does not enforce indexes, so a missing one only
+  shows on the real project; sum queries need `amount` inside the index), and tests for the request feature. See section 7.
+- **Admin guide (done):** `docs/admin-guide.md`.
+- **Deploy to Vercel (left; the owner does this):** checklist in section 8.
 
-### Future ideas (requested, not scheduled)
-
-**Member requests (borrow / lend between family members).** Requested 2026-12-12; to be built later, after Phase 4 at the earliest.
-- A family member can send a request to another family member, for example to borrow money.
-- The person who receives the request can **accept** or **deny** it.
-- Every request and its outcome (sent, accepted, denied, with who and when) is **recorded** and can be looked at later.
-- Decisions (2026-12-12):
-  - **Money only.** No items.
-  - **Accepting changes balances** and creates a **repayment to track** for the borrower.
-  - **The admin can see all requests**, not only the two people involved.
-  - **The sender can cancel** a pending request.
-- **Two kinds of request** (2026-12-12). Example: Derrick needs money and asks Jeanie.
-  1. Derrick (the requester) chooses the kind when he sends it:
-     - **Important need, no repayment:** the money is given; nothing is paid back.
-     - **Needs repayment:** the money must be paid back.
-  2. Jeanie (the receiver) sees which kind it is. She cannot change the kind.
-  3. For a request that needs repayment, Jeanie **sets the repayment date** when she accepts. (No date for a no-repayment request.)
-  4. After Jeanie accepts (or denies), Derrick sees the result, and for a repayment request the date she set.
-  5. An accepted request **shows on Derrick's dashboard** (money received, and what he still owes and by when).
-- **No expiry:** a pending request stays open until the receiver answers or the sender cancels it. (Decided 2026-12-12.)
-- **Partial repayments allowed:** the borrower can pay back in parts, recorded like bill payments, until nothing is owed. (Decided 2026-12-12.)
-- Nothing in this feature is still open. Not built yet; scheduled after Phase 5 unless you say otherwise.
-- It would likely need a new collection (for example `memberRequests`) and an entry in the in-app notifications and the audit log.
+### Member requests: borrow / lend between family members (built)
+Requested 2026-12-12; built after Phase 5. Page: `/requests`.
+- A family member asks another for money. The person asked can **accept** or **deny**. The sender can **cancel** while it is pending.
+  There is **no expiry**: it stays open until answered or cancelled.
+- **Two kinds, chosen by the person asking** (the person asked cannot change it). Example: Derrick needs money and asks Jeanie.
+  - **Important need, no repayment:** if accepted, it is a gift. Nothing is paid back.
+  - **Needs repayment:** Jeanie **sets the repayment date** when she accepts. Derrick sees the result and the date.
+- **Partial repayments are allowed.** The lender (or the administrator) records money received; more than is owed is refused;
+  a mistaken one can be voided. Two people acting at the same moment cannot overpay (done in one Firestore transaction).
+- **Dashboard:** the borrower's dashboard shows "Your money requests": what they owe, the next pay-back date (and if it is overdue),
+  what they have paid back, and gifts received. The lender sees what is owed to them.
+- **Notifications and the bell:** the person asked is told; the asker hears the answer; both are warned when a repayment is due within
+  7 days or overdue.
+- **Privacy:** members see only requests they sent or received; the **administrator sees all**. The administrator cannot answer
+  someone else's request. The two collections are not readable from the browser at all.
+- **Audit log:** every step is recorded (sent, accepted, denied, cancelled, repayment, voided repayment) under "Member requests".
+- **Money rule:** these requests do **not** change the household's available balance. The money moves between two people inside the same
+  family, so the family total is the same before and after. (The earlier note "accepting changes balances" is read this way; each
+  person's own position is shown on their dashboard instead.)
+- Needs both people to have a login linked to an active family profile.
+- Data: `memberRequests` and `memberRepayments` (section 6). Logic: `src/lib/finance/requests.ts`, `src/lib/data/requests.ts`.
 
 ---
 
@@ -183,6 +190,7 @@ app/ (pages and UI)
 | `/users` | Accounts (admin) |
 | `/account` | Own account and password |
 | `/savings` | Savings goals, deposits, withdrawals, history |
+| `/requests` | Ask a family member for money, answer requests, record repayments |
 | `/notifications` | Overdue, upcoming and unpaid bills; recent payments |
 | `/audit-logs` | Who did what, when (admin) |
 | `/settings` | Workspace name, opening balance (admin) |
@@ -207,6 +215,8 @@ Every document carries `familyId`. Money is integer centavos. Transaction dates 
 | `billPayments` | Every payment; mistaken ones are voided, never deleted | 2 |
 | `savingsTransactions` | Savings deposits and withdrawals | 3 read, 4 write |
 | `savingsGoals` | Goal name, target amount and date, status, running saved amount | 4 |
+| `memberRequests` | A request for money from one member to another: kind, amount, reason, status, repayment date, repaid so far; server-only | 5+ |
+| `memberRepayments` | Money paid back on an accepted loan; mistaken ones are voided; server-only | 5+ |
 
 Categories (income, expense, bill, payment method) are fixed lists in code, not collections.
 Passwords exist only in Firebase Authentication, never in Firestore or the logs.
@@ -219,9 +229,9 @@ Composite indexes the app needs are in `firestore.indexes.json` and must be depl
 
 | Layer | Command | What it covers | Today |
 |---|---|---|---|
-| Unit | `npm test` | Money, dates, balance, series, reports, CSV, report parameters, savings progress, notifications, Phase 4 validation | 79 tests |
-| Security rules | `npm run test:rules` | Who can read or write each collection | 21 tests |
-| Integration | `npm run test:integration` | Accounts, income, expenses, bills, payments, balance, dashboard, settings, savings, audit viewer, notifications against the emulators | 72 tests |
+| Unit | `npm test` | Money, dates, balance, series, reports, CSV, report parameters, savings progress, notifications, validation, request logic, security headers and permissions, Firestore index coverage | 140 tests |
+| Security rules | `npm run test:rules` | Who can read or write each collection | 23 tests |
+| Integration | `npm run test:integration` | Accounts, income, expenses, bills, payments, balance, dashboard, settings, savings, audit viewer, notifications, member requests against the emulators | 94 tests |
 | Browser (scripted) | run from the scratch folder | Real sign-in, forms, permissions, exports, phone layout | 95 checks across three suites |
 
 Also run `npm run typecheck` and `npm run lint`. `npm run test:all` runs the first three layers.
@@ -233,6 +243,7 @@ run the test runner directly against them.
 ## 8. Running and shipping
 
 **Run locally (no Firebase account needed):** `npm install`, then `npm run emulators`, `npm run seed:admin`, `npm run dev`.
+The emulators need Java 21 or newer (firebase-tools now asks for JDK 25).
 Dev admin comes from `.env.local` (`ADMIN_*`). Change it before real use.
 
 **Environment variables** (all server-only): `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`,

@@ -39,7 +39,7 @@ beforeEach(async () => {
     await setDoc(doc(db, "auditLogs/log1"), { familyId: FAMILY, action: "create" });
     await setDoc(doc(db, "usernames/member1"), { uid: "member1" });
     await setDoc(doc(db, `financialSettings/${FAMILY}`), { familyId: FAMILY });
-    for (const c of ["incomeTransactions", "expenses", "bills", "billInstances", "billPayments", "savingsTransactions", "savingsGoals"]) {
+    for (const c of ["incomeTransactions", "expenses", "bills", "billInstances", "billPayments", "savingsTransactions", "savingsGoals", "memberRequests", "memberRepayments"]) {
       await setDoc(doc(db, c + "/a1"), { familyId: FAMILY, amount: 100 });
       await setDoc(doc(db, c + "/b1"), { familyId: "fam-b", amount: 100 });
     }
@@ -193,4 +193,20 @@ describe("financial records (income, expenses, bills, instances, payments)", () 
     const db = env.unauthenticatedContext().firestore();
     for (const c of COLLECTIONS) await assertFails(getDoc(doc(db, c + "/a1")));
   });
+});
+
+describe("member requests are private to the server", () => {
+  const collections = ["memberRequests", "memberRepayments"];
+  for (const c of collections) {
+    it(`${c}: no client may read or write, whatever their role`, async () => {
+      for (const [uid, role] of [["member1", "member"], ["admin1", "admin"]] as const) {
+        const db = as(uid, role);
+        await assertFails(getDoc(doc(db, `${c}/a1`)));
+        await assertFails(getDocs(query(collection(db, c), where("familyId", "==", FAMILY))));
+        await assertFails(setDoc(doc(db, `${c}/new`), { familyId: FAMILY, amount: 100 }));
+        await assertFails(updateDoc(doc(db, `${c}/a1`), { amount: 1 }));
+        await assertFails(deleteDoc(doc(db, `${c}/a1`)));
+      }
+    });
+  }
 });

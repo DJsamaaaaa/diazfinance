@@ -7,6 +7,7 @@ export const AUDIT_MODULES = [
   { value: "expenses", label: "Expenses" },
   { value: "bills", label: "Bills" },
   { value: "savings", label: "Savings" },
+  { value: "requests", label: "Member requests" },
   { value: "settings", label: "Settings" },
 ] as const;
 

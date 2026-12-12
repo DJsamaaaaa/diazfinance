@@ -239,3 +239,31 @@ export const savingsMoveSchema = z.object({
 export type SettingsInput = z.infer<typeof settingsSchema>;
 export type SavingsGoalInput = z.infer<typeof savingsGoalSchema>;
 export type SavingsMoveInput = z.infer<typeof savingsMoveSchema>;
+
+// ---- Member requests -------------------------------------------------------------
+
+export const requestCreateSchema = z.object({
+  receiverMemberId: idField("who to ask"),
+  kind: z.enum(["need", "loan"]),
+  amount: amountSchema,
+  reason: text("Reason", 300),
+});
+
+export const requestRespondSchema = z.object({
+  id: idField("a request"),
+  decision: z.enum(["accept", "deny"]),
+  /** Loans only. Required (by the data layer) when accepting a request that must be paid back. */
+  repaymentDate: optionalDate.refine((v) => v === null || v >= todayLocal(), "Pick today or a later date"),
+  note: description,
+});
+
+export const repaymentSchema = z.object({
+  requestId: idField("a request"),
+  amount: amountSchema,
+  date: pastOrTodayDate,
+  note: description,
+});
+
+export type RequestCreateInput = z.infer<typeof requestCreateSchema>;
+export type RequestRespondInput = z.infer<typeof requestRespondSchema>;
+export type RepaymentInput = z.infer<typeof repaymentSchema>;

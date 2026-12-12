@@ -183,3 +183,47 @@ export type AuditEntry = {
   targetId: string | null;
   createdAt: string;
 };
+
+// ---- Member requests (borrow / lend between family members) ------------------
+
+/** "need": an important need, nothing is paid back. "loan": must be paid back. */
+export type RequestKind = "need" | "loan";
+export type RequestStatus = "pending" | "accepted" | "denied" | "cancelled";
+
+export type MemberRequestRecord = {
+  id: string;
+  familyId: string;
+  /** Family member profile of the person asking for money (the borrower). */
+  requesterMemberId: string;
+  requesterName: string;
+  /** Family member profile of the person asked (the lender). */
+  receiverMemberId: string;
+  receiverName: string;
+  /** Centavos. */
+  amount: number;
+  kind: RequestKind;
+  reason: string;
+  status: RequestStatus;
+  /** Loans only: set by the receiver when accepting. */
+  repaymentDueDate: string | null;
+  /** Loans only: running total of non-voided repayments (centavos). */
+  repaidAmount: number;
+  decisionNote: string;
+  decidedAt: string | null;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type MemberRepaymentRecord = {
+  id: string;
+  familyId: string;
+  requestId: string;
+  amount: number;
+  date: string;
+  note: string;
+  voided: boolean;
+  recordedBy: string;
+  recordedByName: string;
+  createdAt: string;
+};

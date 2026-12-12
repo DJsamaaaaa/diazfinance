@@ -83,6 +83,16 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Member requests (borrow / lend between two family members) are private to the two people
+    // and the administrator, so they are NOT readable straight from the browser at all: the
+    // server checks who may see what, then reads with the Admin SDK. No client writes either.
+    match /memberRequests/{id} {
+      allow read, write: if false;
+    }
+    match /memberRepayments/{id} {
+      allow read, write: if false;
+    }
+
     match /financialSettings/{id} {
       allow read: if isActive() && id == request.auth.token.familyId;
       allow write: if false;

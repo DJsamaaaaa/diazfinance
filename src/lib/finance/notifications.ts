@@ -6,7 +6,16 @@ import { addDays, formatDate } from "@/lib/finance/dates";
 import { daysBetween } from "@/lib/finance/savings";
 import { formatPeso } from "@/lib/money";
 
-export type NotificationKind = "overdue" | "due-soon" | "unpaid" | "payment";
+export type NotificationKind =
+  | "overdue"
+  | "due-soon"
+  | "unpaid"
+  | "payment"
+  // Member requests (these are about one person, not the whole household)
+  | "request-in"
+  | "loan-overdue"
+  | "loan-due-soon"
+  | "request-result";
 
 export type AppNotification = {
   id: string;
@@ -25,6 +34,29 @@ type Payment = { id: string; billInstanceId: string; amount: number; paymentDate
 /** How far ahead a bill counts as "due soon", and how far back a payment still counts as news. */
 export const DUE_SOON_DAYS = 7;
 export const RECENT_PAYMENT_DAYS = 7;
+
+/** Most urgent first. Shared by the bill notifications and the member-request ones. */
+export const NOTIFICATION_RANK: Record<NotificationKind, number> = {
+  "request-in": 0,
+  "loan-overdue": 1,
+  overdue: 2,
+  "loan-due-soon": 3,
+  "due-soon": 4,
+  unpaid: 5,
+  "request-result": 6,
+  payment: 7,
+};
+
+/** Orders any mix of notifications: by urgency, then by date (news newest first), then id. */
+export function sortNotifications(list: readonly AppNotification[]): AppNotification[] {
+  const news = (k: NotificationKind) => k === "payment" || k === "request-result";
+  return [...list].sort(
+    (a, b) =>
+      NOTIFICATION_RANK[a.kind] - NOTIFICATION_RANK[b.kind] ||
+      (news(a.kind) ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)) ||
+      a.id.localeCompare(b.id),
+  );
+}
 
 export function buildNotifications(input: {
   today: string;
@@ -89,15 +121,9 @@ export function buildNotifications(input: {
     });
   }
 
-  // Most urgent first: overdue (oldest due first), due soon (soonest first), the summary, then payments (newest first).
-  const rank: Record<NotificationKind, number> = { overdue: 0, "due-soon": 1, unpaid: 2, payment: 3 };
-  return out.sort(
-    (a, b) =>
-      rank[a.kind] - rank[b.kind] ||
-      (a.kind === "payment" ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)) ||
-      a.id.localeCompare(b.id),
-  );
+  return sortNotifications(out);
 }
 
 /** What the bell badge counts: things that need action, not the summary or payment news. */
-export const needsAttention = (n: AppNotification) => n.kind === "overdue" || n.kind === "due-soon";
+export const needsAttention = (n: AppNotification) =>
+  n.kind === "overdue" || n.kind === "due-soon" || n.kind === "request-in" || n.kind === "loan-overdue" || n.kind === "loan-due-soon";

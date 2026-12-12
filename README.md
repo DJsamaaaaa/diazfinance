@@ -7,7 +7,8 @@ Runs on Firebase's free plan. Design and data model: [docs/architecture.md](docs
 Phase 2 (income, expenses, bills with partial payments, recurring bill generation, balance calculation logic) and
 Phase 3 (dashboard with charts, eight reports, CSV export) and
 Phase 4 (savings goals, audit-log viewer, in-app notifications, settings) are built and tested.
-Final testing and deployment (Phase 5) are next.
+Phase 5 (error pages, security headers, security and permission tests, index test, admin guide) and member money requests (borrow / lend, with repayments) are built; only the Vercel deployment is left.
+Admin guide: [docs/admin-guide.md](docs/admin-guide.md).
 
 ## Run locally (no Firebase account needed)
 
@@ -20,7 +21,7 @@ npm run seed:admin       # once — creates the admin from ADMIN_* in .env.local
 npm run dev              # terminal 2 — http://localhost:3000
 ```
 
-Dev admin (from `.env.local`): username `admin`, password `ChangeMe-Dev-2026!`. Change these before any real use.
+Dev admin (from `.env.local`): username `admin`, password from `ADMIN_PASSWORD`. Use your own strong password, never a shared example one.
 
 ## Tests
 

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   BarChart3,
   CalendarClock,
+  HandCoins,
   LayoutDashboard,
   PiggyBank,
   Receipt,
@@ -24,6 +25,7 @@ export const ICONS: Record<string, LucideIcon> = {
   Receipt,
   CalendarClock,
   PiggyBank,
+  HandCoins,
   Users,
   UserCog,
   BarChart3,

@@ -8,13 +8,13 @@ import { UserMenu } from "@/components/layout/user-menu";
 import { Initials } from "@/components/common/initials";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { getSettings } from "@/lib/data/settings";
-import { getAttentionCount } from "@/lib/data/notifications";
+import { getAttentionCountFor } from "@/lib/data/notifications";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   // Every page in this group requires a verified, active, password-settled user.
   const user = await requireUser();
   const items = navFor(user.role).map(({ href, label, icon }) => ({ href, label, icon }));
-  const [settings, attention] = await Promise.all([getSettings(), getAttentionCount()]);
+  const [settings, attention] = await Promise.all([getSettings(), getAttentionCountFor(user)]);
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">

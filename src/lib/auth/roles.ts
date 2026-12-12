@@ -16,7 +16,9 @@ export type Permission =
   | "bills:manage"
   | "savings:manage"
   | "reports:read"
-  | "finances:read";
+  | "finances:read"
+  | "requests:use"
+  | "requests:readAll";
 
 const PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
   admin: new Set<Permission>([
@@ -31,12 +33,15 @@ const PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     "savings:manage",
     "reports:read",
     "finances:read",
+    "requests:use",
+    "requests:readAll",
   ]),
   member: new Set<Permission>([
     "familyMembers:read",
     "transactions:manageOwn",
     "reports:read",
     "finances:read",
+    "requests:use",
   ]),
 };
 
@@ -61,6 +66,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/expenses", label: "Expenses", icon: "Receipt" },
   { href: "/bills", label: "Bills", icon: "CalendarClock" },
   { href: "/savings", label: "Savings", icon: "PiggyBank" },
+  { href: "/requests", label: "Requests", icon: "HandCoins" },
   { href: "/family-members", label: "Family Members", icon: "Users" },
   { href: "/users", label: "User Management", icon: "UserCog", permission: "users:manage" },
   { href: "/reports", label: "Reports", icon: "BarChart3" },

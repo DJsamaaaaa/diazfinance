@@ -4,12 +4,14 @@ import { BalanceTrendChart } from "@/components/charts/balance-trend-chart";
 import { CategoryDonut } from "@/components/charts/category-donut";
 import { IncomeSpendingChart } from "@/components/charts/income-spending-chart";
 import { StatCard } from "@/components/common/stat-card";
+import { LoansSection } from "@/components/dashboard/loans-section";
 import { PeriodNav } from "@/components/dashboard/period-nav";
 import { BillStatusBadge } from "@/components/bills/bill-status-badge";
 import { formatDate, formatMonth, whenLabel } from "@/lib/finance/dates";
 import { formatPeso } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { BillRow, DashboardData, TxRow } from "@/lib/data/dashboard";
+import type { LoanSummary } from "@/lib/finance/requests";
 
 const KIND: Record<TxRow["kind"], { icon: LucideIcon; label: string }> = {
   income: { icon: TrendingUp, label: "Income" },
@@ -59,7 +61,7 @@ function BillList({ rows, today, empty }: { rows: BillRow[]; today: string; empt
   );
 }
 
-export function DashboardView({ data, today }: { data: DashboardData; today: string }) {
+export function DashboardView({ data, today, loans }: { data: DashboardData; today: string; loans?: LoanSummary | null }) {
   const { cards } = data;
   const periodLabel = data.view.kind === "month" ? formatMonth(data.view.month) : String(data.view.year);
   const hasData = data.series.some((p) => p.income > 0 || p.spending > 0);
@@ -100,6 +102,8 @@ export function DashboardView({ data, today }: { data: DashboardData; today: str
         />
         <StatCard label="Total savings" value={formatPeso(cards.savings)} className="col-span-2 lg:col-span-1" />
       </div>
+
+      {loans ? <LoansSection loans={loans} /> : null}
 
       {!hasData ? (
         <div className="mb-6 rounded-xl border border-dashed bg-card px-5 py-8 text-center">

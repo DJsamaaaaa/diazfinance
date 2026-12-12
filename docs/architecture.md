@@ -42,6 +42,8 @@ All documents carry `familyId` (the single workspace id from `FAMILY_ID`). Times
 | `savingsTransactions` | 3 (read) / 4 (write) | familyId, goalId, type (`deposit`/`withdrawal`), amount, date, note, createdBy. Phase 3 reads it for the balance; Phase 4 writes it |
 | `savingsGoals` | 4 | familyId, name, targetAmount, targetDate, notes, status (`active`/`archived`), savedAmount (kept in step with the transactions inside one Firestore transaction) |
 | `budgets`, `savingsGoals` | 4 | savings tracked separately from expenses |
+| `memberRequests` | 5+ | familyId, requesterMemberId/Name, receiverMemberId/Name, amount, kind (`need`/`loan`), reason, status (`pending`/`accepted`/`denied`/`cancelled`), repaymentDueDate, repaidAmount (kept in step with the repayments inside one Firestore transaction), decisionNote. Server-only: denied to every client by the rules |
+| `memberRepayments` | 5+ | familyId, requestId, amount, date, note, voided, recordedBy. Server-only |
 
 Passwords are never stored in Firestore — Firebase Authentication owns them.
 **Phase 2 design calls**
