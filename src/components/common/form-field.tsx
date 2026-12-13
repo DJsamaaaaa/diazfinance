@@ -25,7 +25,7 @@ export function FormField({
   const error = errors?.[name]?.[0];
   const id = `f-${name}`;
   return (
-    <div className={cn("grid gap-1.5", className)}>
+    <div className={cn("grid min-w-0 content-start gap-1.5", className)}>
       <Label htmlFor={id}>{label}</Label>
       <div className="relative">
         {Icon ? (
@@ -71,7 +71,7 @@ export function SelectField({
   const error = errors?.[name]?.[0];
   const id = `f-${name}`;
   return (
-    <div className={cn("grid gap-1.5", className)}>
+    <div className={cn("grid min-w-0 content-start gap-1.5", className)}>
       <Label htmlFor={id}>{label}</Label>
       <div className="relative">
         <select

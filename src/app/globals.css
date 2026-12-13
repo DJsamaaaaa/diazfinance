@@ -140,6 +140,23 @@
     color: var(--foreground);
   }
   input, textarea { caret-color: var(--primary); }
+  /* Phones (iOS Safari most of all) give date and time fields a fixed built-in width, so they
+     spill out of forms. Let them shrink like any other field. */
+  input[type="date"], input[type="month"], input[type="time"], input[type="datetime-local"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+  }
+  input::-webkit-date-and-time-value {
+    min-height: 1.5em;
+    margin: 0;
+    text-align: left;
+  }
+  /* One-column forms and dialogs must never grow wider than the screen. */
+  form, [data-slot="dialog-content"] { grid-template-columns: minmax(0, 1fr); }
   * {
     scrollbar-width: thin;
     scrollbar-color: oklch(0.42 0.02 90) transparent;

@@ -58,11 +58,11 @@ export function AuditLogView({
             </option>
           ))}
         </SelectField>
-        <div className="grid gap-1.5">
+        <div className="grid min-w-0 gap-1.5">
           <Label htmlFor="f-from">From</Label>
           <Input id="f-from" name="from" type="date" defaultValue={filters.from} />
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid min-w-0 gap-1.5">
           <Label htmlFor="f-to">To</Label>
           <Input id="f-to" name="to" type="date" defaultValue={filters.to} />
         </div>
