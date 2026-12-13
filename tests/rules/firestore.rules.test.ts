@@ -39,7 +39,7 @@ beforeEach(async () => {
     await setDoc(doc(db, "auditLogs/log1"), { familyId: FAMILY, action: "create" });
     await setDoc(doc(db, "usernames/member1"), { uid: "member1" });
     await setDoc(doc(db, `financialSettings/${FAMILY}`), { familyId: FAMILY });
-    for (const c of ["incomeTransactions", "expenses", "bills", "billInstances", "billPayments", "savingsTransactions", "savingsGoals", "memberRequests", "memberRepayments"]) {
+    for (const c of ["incomeTransactions", "expenses", "bills", "billInstances", "billPayments", "savingsTransactions", "savingsGoals", "memberRequests", "memberRepayments", "billRequests", "billPaymentRequests"]) {
       await setDoc(doc(db, c + "/a1"), { familyId: FAMILY, amount: 100 });
       await setDoc(doc(db, c + "/b1"), { familyId: "fam-b", amount: 100 });
     }
@@ -196,7 +196,7 @@ describe("financial records (income, expenses, bills, instances, payments)", () 
 });
 
 describe("member requests are private to the server", () => {
-  const collections = ["memberRequests", "memberRepayments"];
+  const collections = ["memberRequests", "memberRepayments", "billRequests", "billPaymentRequests"];
   for (const c of collections) {
     it(`${c}: no client may read or write, whatever their role`, async () => {
       for (const [uid, role] of [["member1", "member"], ["admin1", "admin"]] as const) {

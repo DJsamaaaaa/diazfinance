@@ -5,6 +5,7 @@ import { env } from "@/lib/env";
 import { AppError } from "@/lib/errors";
 import { iso } from "@/lib/firebase/serialize";
 import { writeAudit, type AuditActor } from "@/lib/data/audit";
+import { reserveFunds } from "@/lib/data/funds";
 import { formatDate } from "@/lib/finance/dates";
 import { formatPeso } from "@/lib/money";
 import type { SavingsGoalInput, SavingsMoveInput } from "@/lib/validation/schemas";
@@ -203,6 +204,7 @@ export async function recordSavingsMove(actor: AuditActor, input: SavingsMoveInp
     if (input.type === "withdrawal" && input.amount > g.savedAmount) {
       throw new AppError(`Only ${formatPeso(g.savedAmount)} is saved in this goal, so you cannot withdraw more than that.`);
     }
+    if (input.type === "deposit") await reserveFunds(t, input.amount, input.date);
     t.set(txRef, {
       familyId: env.familyId,
       goalId: g.id,

@@ -1,10 +1,11 @@
 import "server-only";
-import { FieldValue, type DocumentData } from "firebase-admin/firestore";
+import { FieldValue, type DocumentData, type DocumentReference, type Transaction } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase/admin";
 import { env } from "@/lib/env";
 import { AppError } from "@/lib/errors";
 import { iso } from "@/lib/firebase/serialize";
 import { writeAudit } from "@/lib/data/audit";
+import { reserveFunds } from "@/lib/data/funds";
 import { getFamilyMember } from "@/lib/data/family-members";
 import type { Actor } from "@/lib/finance/access";
 import { billInstanceId, outstanding } from "@/lib/finance/calc";
@@ -182,14 +183,21 @@ async function checkAssignee(id: string | null) {
   if (!(await getFamilyMember(id))) throw new AppError("The assigned family member does not exist.");
 }
 
-export async function createBill(actor: Actor, input: BillCreateInput): Promise<string> {
+/** Anything that can stage a document write: a batch or a transaction. */
+type Writer = { set(ref: DocumentReference, data: DocumentData): unknown };
+
+/** The checks a new bill must pass, shared by direct creation and member submissions. */
+export async function checkNewBill(input: BillCreateInput): Promise<void> {
   await checkAssignee(input.assignedMemberId);
-  const now = currentMonth();
-  const startMonth = input.dueDate.slice(0, 7);
-  if (startMonth < addMonths(now, -MAX_BACKFILL_MONTHS)) {
+  if (input.dueDate.slice(0, 7) < addMonths(currentMonth(), -MAX_BACKFILL_MONTHS)) {
     throw new AppError(`The first due date can be at most ${MAX_BACKFILL_MONTHS} months in the past.`);
   }
+}
 
+/** Stages the definition and every instance already due onto `writer`; returns the new bill id. */
+export function stageNewBill(writer: Writer, createdBy: string, input: BillCreateInput): string {
+  const now = currentMonth();
+  const startMonth = input.dueDate.slice(0, 7);
   const ref = bills().doc();
   const monthly = input.recurrence === "monthly";
   const base = {
@@ -204,33 +212,38 @@ export async function createBill(actor: Actor, input: BillCreateInput): Promise<
     assignedMemberId: input.assignedMemberId,
     description: input.description,
     active: true,
-    createdBy: actor.uid,
+    createdBy,
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
   };
 
-  // Create the definition and every instance that is already due, atomically.
   // Monthly bills backfill from the first due month up to the current one.
   const months: string[] = [];
   if (monthly) for (let m = startMonth; m <= now; m = addMonths(m, 1)) months.push(m);
   else months.push(startMonth);
   if (months.length === 0) months.push(startMonth); // first due month is still in the future
 
-  const batch = adminDb().batch();
-  batch.set(ref, base);
+  writer.set(ref, base);
   const asRecord = toBill(ref.id, { ...base, createdAt: undefined, updatedAt: undefined });
   for (const m of months) {
-    batch.set(instances().doc(billInstanceId(ref.id, monthly ? m : null)), newInstanceData(asRecord, m));
+    writer.set(instances().doc(billInstanceId(ref.id, monthly ? m : null)), newInstanceData(asRecord, m));
   }
-  await batch.commit();
+  return ref.id;
+}
+
+export async function createBill(actor: Actor, input: BillCreateInput): Promise<string> {
+  await checkNewBill(input);
+  const batch = adminDb().batch();
+  const id = stageNewBill(batch, actor.uid, input);
+  await batch.commit(); // definition and instances appear together or not at all
 
   await writeAudit(actor, {
     action: "create",
     module: "bills",
-    description: `Added ${monthly ? "monthly" : "one-time"} bill "${input.name}" (${formatPeso(input.expectedAmount)}, due ${input.dueDate})`,
-    targetId: ref.id,
+    description: `Added ${input.recurrence === "monthly" ? "monthly" : "one-time"} bill "${input.name}" (${formatPeso(input.expectedAmount)}, due ${input.dueDate})`,
+    targetId: id,
   });
-  return ref.id;
+  return id;
 }
 
 export async function updateBill(actor: Actor, id: string, input: BillUpdateInput): Promise<void> {
@@ -376,45 +389,57 @@ export async function generateInstancesForMonth(actor: Actor, month: string): Pr
 
 // ---- payments --------------------------------------------------------------------
 
-export async function recordPayment(actor: Actor, input: BillPaymentInput): Promise<void> {
+/**
+ * Stages one payment inside a transaction: the payment document and the instance's running total
+ * change together, and the overpayment check reads the same snapshot the write is based on.
+ * Shared by the administrator's direct payments and by approved member payments.
+ */
+export async function stagePayment(
+  t: Transaction,
+  payer: { uid: string; fullName: string },
+  input: BillPaymentInput,
+): Promise<string> {
   const instRef = instances().doc(input.instanceId);
-  const payRef = payments().doc();
-  let billName = "";
-
-  // Atomic: the payment document and the instance's running total change together,
-  // and the overpayment check reads the same snapshot that the write is based on.
-  await adminDb().runTransaction(async (t) => {
-    const snap = await t.get(instRef);
-    if (!snap.exists || snap.data()!.familyId !== env.familyId) throw new AppError("Bill not found.");
-    const inst = toInstance(snap.id, snap.data()!);
-    const owed = outstanding(inst);
-    if (owed === 0) throw new AppError("This bill is already fully paid.");
-    if (input.amount > owed) {
-      throw new AppError(`That is more than the ${formatPeso(owed)} still owed on this bill.`);
-    }
-    const paid = inst.paidAmount + input.amount;
-    billName = inst.name;
-    t.set(payRef, {
-      familyId: env.familyId,
-      billInstanceId: inst.id,
-      billId: inst.billId,
-      amount: input.amount,
-      paymentDate: input.paymentDate,
-      method: input.method,
-      referenceNumber: input.referenceNumber,
-      notes: input.notes,
-      recordedBy: actor.uid,
-      recordedByName: actor.fullName,
-      voided: false,
-      createdAt: FieldValue.serverTimestamp(),
-    });
-    t.update(instRef, {
-      paidAmount: paid,
-      settled: paid >= inst.expectedAmount,
-      updatedAt: FieldValue.serverTimestamp(),
-    });
+  const snap = await t.get(instRef);
+  if (!snap.exists || snap.data()!.familyId !== env.familyId) throw new AppError("Bill not found.");
+  const inst = toInstance(snap.id, snap.data()!);
+  const owed = outstanding(inst);
+  if (owed === 0) throw new AppError("This bill is already fully paid.");
+  if (input.amount > owed) {
+    throw new AppError(`That is more than the ${formatPeso(owed)} still owed on this bill.`);
+  }
+  await reserveFunds(t, input.amount, input.paymentDate);
+  const paid = inst.paidAmount + input.amount;
+  t.set(payments().doc(), {
+    familyId: env.familyId,
+    billInstanceId: inst.id,
+    billId: inst.billId,
+    amount: input.amount,
+    paymentDate: input.paymentDate,
+    method: input.method,
+    referenceNumber: input.referenceNumber,
+    notes: input.notes,
+    recordedBy: payer.uid,
+    recordedByName: payer.fullName,
+    voided: false,
+    createdAt: FieldValue.serverTimestamp(),
   });
+  t.update(instRef, {
+    paidAmount: paid,
+    settled: paid >= inst.expectedAmount,
+    updatedAt: FieldValue.serverTimestamp(),
+  });
+  return inst.name;
+}
 
+export async function getInstance(id: string): Promise<BillInstanceRecord | null> {
+  const snap = await instances().doc(id).get();
+  if (!snap.exists || snap.data()!.familyId !== env.familyId) return null;
+  return toInstance(snap.id, snap.data()!);
+}
+
+export async function recordPayment(actor: Actor, input: BillPaymentInput): Promise<void> {
+  const billName = await adminDb().runTransaction((t) => stagePayment(t, actor, input));
   await writeAudit(actor, {
     action: "pay",
     module: "bills",

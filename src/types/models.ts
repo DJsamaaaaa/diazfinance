@@ -227,3 +227,50 @@ export type MemberRepaymentRecord = {
   recordedByName: string;
   createdAt: string;
 };
+
+// ---- Bills added by family members, waiting for the administrator -----------
+
+export type BillRequestStatus = "pending" | "approved" | "rejected" | "cancelled";
+
+export type BillRequestRecord = {
+  id: string;
+  familyId: string;
+  name: string;
+  category: string;
+  /** Centavos. */
+  expectedAmount: number;
+  recurrence: BillRecurrence;
+  /** First (monthly) or only (one-time) due date. */
+  dueDate: string;
+  assignedMemberId: string | null;
+  description: string;
+  status: BillRequestStatus;
+  requestedBy: string;
+  requestedByName: string;
+  decisionNote: string;
+  decidedByName: string;
+  decidedAt: string | null;
+  /** The real bill, once approved. */
+  billId: string | null;
+  createdAt: string;
+};
+
+/** A payment a family member says they made; it counts only once the administrator approves it. */
+export type PaymentRequestRecord = {
+  id: string;
+  familyId: string;
+  instanceId: string;
+  billName: string;
+  amount: number;
+  paymentDate: string;
+  method: string;
+  referenceNumber: string;
+  notes: string;
+  status: BillRequestStatus;
+  requestedBy: string;
+  requestedByName: string;
+  decisionNote: string;
+  decidedByName: string;
+  decidedAt: string | null;
+  createdAt: string;
+};

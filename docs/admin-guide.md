@@ -34,6 +34,7 @@ Amounts are in pesos (₱). Dates are the Philippine calendar day.
 | Record or change **their own** income and expenses | yes | yes |
 | Record or change **anyone's** income and expenses | yes | no |
 | Bills (add, pay, void), savings goals and deposits | yes | view only |
+| Add a bill or record a bill payment | yes, at once | yes, after admin approval |
 | Send and answer money requests | yes (if linked to a profile) | yes (if linked to a profile) |
 | See everyone's money requests | yes | only their own |
 | Accounts, family profiles, settings, audit log | yes | no |
@@ -48,6 +49,16 @@ Do this at the start of each month, and a few minutes whenever bills are paid.
 4. **Savings**: deposit or withdraw from a goal when money moves. Savings are not expenses.
 5. At month end, open **Dashboard** (month view) and **Reports**. **Export to CSV** if you want a spreadsheet.
 6. Glance at **Notifications** (the bell): overdue bills, bills due within 7 days, and recent payments.
+
+**Bills added by family members:** they appear at the top of **Bills** under **Waiting for your approval**, and in Notifications.
+**Approve** adds the bill; **Reject** (with an optional reason) discards it. Until then it counts for nothing. To change a detail,
+approve it and then edit the bill.
+
+**Payments by family members** wait in the same list. Nothing counts as paid, and the balance does not change, until you **Approve**.
+Check the money was really paid before you approve. A payment approved by mistake can still be voided from the bill's **History**.
+
+**Not enough balance:** an expense, bill payment or savings deposit larger than the available balance is refused. Set the
+opening balance in **Settings**, or record income first. Deleting income can still leave the balance below zero.
 
 ## 5. Fixing mistakes
 

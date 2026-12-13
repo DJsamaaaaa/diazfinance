@@ -15,7 +15,10 @@ export type NotificationKind =
   | "request-in"
   | "loan-overdue"
   | "loan-due-soon"
-  | "request-result";
+  | "request-result"
+  // Bills submitted by members
+  | "bill-approval"
+  | "bill-result";
 
 export type AppNotification = {
   id: string;
@@ -38,18 +41,20 @@ export const RECENT_PAYMENT_DAYS = 7;
 /** Most urgent first. Shared by the bill notifications and the member-request ones. */
 export const NOTIFICATION_RANK: Record<NotificationKind, number> = {
   "request-in": 0,
+  "bill-approval": 0,
   "loan-overdue": 1,
   overdue: 2,
   "loan-due-soon": 3,
   "due-soon": 4,
   unpaid: 5,
   "request-result": 6,
+  "bill-result": 6,
   payment: 7,
 };
 
 /** Orders any mix of notifications: by urgency, then by date (news newest first), then id. */
 export function sortNotifications(list: readonly AppNotification[]): AppNotification[] {
-  const news = (k: NotificationKind) => k === "payment" || k === "request-result";
+  const news = (k: NotificationKind) => k === "payment" || k === "request-result" || k === "bill-result";
   return [...list].sort(
     (a, b) =>
       NOTIFICATION_RANK[a.kind] - NOTIFICATION_RANK[b.kind] ||
@@ -126,4 +131,4 @@ export function buildNotifications(input: {
 
 /** What the bell badge counts: things that need action, not the summary or payment news. */
 export const needsAttention = (n: AppNotification) =>
-  n.kind === "overdue" || n.kind === "due-soon" || n.kind === "request-in" || n.kind === "loan-overdue" || n.kind === "loan-due-soon";
+  n.kind === "overdue" || n.kind === "due-soon" || n.kind === "request-in" || n.kind === "bill-approval" || n.kind === "loan-overdue" || n.kind === "loan-due-soon";

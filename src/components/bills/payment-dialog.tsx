@@ -25,10 +25,13 @@ import type { BillInstanceRecord } from "@/types/models";
 export function PaymentDialog({
   instance,
   today,
+  needsApproval = false,
   onClose,
 }: {
   instance: BillInstanceRecord;
   today: string;
+  /** A member's payment counts only after the administrator approves it. */
+  needsApproval?: boolean;
   onClose: () => void;
 }) {
   const [state, action] = useActionState(recordPaymentAction, initialState);
@@ -50,7 +53,7 @@ export function PaymentDialog({
           <DialogDescription>
             Due {formatDate(instance.dueDate)} · {formatPeso(owed)} still owed
             {instance.paidAmount > 0 ? ` (${formatPeso(instance.paidAmount)} already paid)` : ""}. Pay in full or
-            part.
+            part.{needsApproval ? " It counts once the administrator approves it." : ""}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -105,7 +108,7 @@ export function PaymentDialog({
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel
             </Button>
-            <SubmitButton pendingLabel="Recording…">Record payment</SubmitButton>
+            <SubmitButton pendingLabel="Sending…">{needsApproval ? "Send for approval" : "Record payment"}</SubmitButton>
           </DialogFooter>
         </form>
       </DialogContent>

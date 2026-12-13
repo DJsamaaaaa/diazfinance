@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { fundTestFamily } from "./fund";
 import { adminDb } from "@/lib/firebase/admin";
 import { createFamilyMember } from "@/lib/data/family-members";
 import { createIncome, deleteIncome, listIncome, updateIncome } from "@/lib/data/income";
@@ -172,6 +173,7 @@ describe("bills: definitions, instances, recurring generation", () => {
 });
 
 describe("bills: payments", () => {
+  beforeAll(() => fundTestFamily());
   let instanceId: string;
   let billId: string;
 

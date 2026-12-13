@@ -18,6 +18,8 @@ const STYLE: Record<NotificationKind, { icon: typeof Bell; tone: string }> = {
   "request-result": { icon: HandCoins, tone: "bg-muted text-muted-foreground" },
   "loan-overdue": { icon: AlertTriangle, tone: "bg-negative/10 text-negative" },
   "loan-due-soon": { icon: CalendarClock, tone: "bg-primary/15 text-primary" },
+  "bill-approval": { icon: CalendarClock, tone: "bg-primary/15 text-primary" },
+  "bill-result": { icon: CheckCircle2, tone: "bg-muted text-muted-foreground" },
 };
 
 export default async function NotificationsPage() {

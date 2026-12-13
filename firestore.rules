@@ -93,6 +93,15 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Bills members submit for approval: read and written only by server code.
+    match /billRequests/{id} {
+      allow read, write: if false;
+    }
+
+    match /billPaymentRequests/{id} {
+      allow read, write: if false;
+    }
+
     match /financialSettings/{id} {
       allow read: if isActive() && id == request.auth.token.familyId;
       allow write: if false;

@@ -39,7 +39,9 @@ product intent in [PRODUCT.md](PRODUCT.md); the look in [DESIGN.md](DESIGN.md).
 | View dashboard, income, expenses, bills, family members, reports | yes | yes |
 | Record / edit / delete **own** income and expenses | yes | yes (only their own, only for their linked profile) |
 | Record / edit / delete anyone's income and expenses | yes | no |
-| Add / edit / pause / delete bills, record and void payments | yes | no (view only) |
+| Add a bill | yes, immediately | yes, but it waits for the administrator's approval (`billRequests`) |
+| Record a bill payment | yes, immediately | yes, but it counts only after approval (`billPaymentRequests`) |
+| Edit / pause / delete bills, approve submissions, void payments | yes | no |
 | Export reports to CSV | yes | yes |
 | View savings goals and their history | yes | yes |
 | Create / edit / archive / delete goals; deposit and withdraw | yes | no (view only) |
@@ -213,6 +215,8 @@ Every document carries `familyId`. Money is integer centavos. Transaction dates 
 | `bills` | Bill definitions (name, amount, monthly or one-time, due day, assignee, active) | 2 |
 | `billInstances/{billId_YYYY-MM}` | What is owed for one bill in one month, with the running paid amount | 2 |
 | `billPayments` | Every payment; mistaken ones are voided, never deleted | 2 |
+| `billRequests` | Bills added by members, waiting for approval (approved, rejected or withdrawn); server-only | 5+ |
+| `billPaymentRequests` | Payments recorded by members, waiting for approval; server-only | 5+ |
 | `savingsTransactions` | Savings deposits and withdrawals | 3 read, 4 write |
 | `savingsGoals` | Goal name, target amount and date, status, running saved amount | 4 |
 | `memberRequests` | A request for money from one member to another: kind, amount, reason, status, repayment date, repaid so far; server-only | 5+ |

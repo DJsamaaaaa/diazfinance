@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { CalendarClock, CalendarPlus, History, MoreHorizontal, Pause, Pencil, Play, Plus, Trash2, Wallet } from "lucide-react";
 import { deleteBillAction, generateBillsAction, setBillActiveAction } from "@/actions/bills";
+import { BillApprovals } from "@/components/bills/bill-approvals";
 import { BillDialog } from "@/components/bills/bill-dialog";
 import { BillStatusBadge } from "@/components/bills/bill-status-badge";
 import { PaymentDialog } from "@/components/bills/payment-dialog";
@@ -37,7 +38,7 @@ import { BILL_CATEGORIES, labelOf } from "@/lib/finance/categories";
 import { formatDate, formatMonth } from "@/lib/finance/dates";
 import { formatPeso } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import type { BillInstanceRecord, BillRecord } from "@/types/models";
+import type { BillInstanceRecord, BillRecord, BillRequestRecord, PaymentRequestRecord } from "@/types/models";
 
 type Member = { id: string; name: string };
 type Dialog =
@@ -57,6 +58,8 @@ export function BillsManager({
   month,
   instances,
   bills,
+  submitted,
+  submittedPayments,
   paidThisMonth,
   members,
   today,
@@ -66,6 +69,9 @@ export function BillsManager({
   month: string;
   instances: BillInstanceRecord[];
   bills: BillRecord[];
+  /** Member-added bills: all of them for the administrator, otherwise the viewer's own. */
+  submitted: BillRequestRecord[];
+  submittedPayments: PaymentRequestRecord[];
   /** Sum of non-voided payments dated within the month. */
   paidThisMonth: number;
   members: Member[];
@@ -111,7 +117,7 @@ export function BillsManager({
   function instanceActions(r: (typeof rows)[number]) {
     return (
       <div className="flex items-center gap-1.5">
-        {canManage && r.left > 0 ? (
+        {r.left > 0 ? (
           <Button size="sm" onClick={() => setDialog({ type: "pay", instance: r.inst })}>
             <Wallet aria-hidden /> Pay
           </Button>
@@ -153,11 +159,12 @@ export function BillsManager({
     );
   }
 
-  const addButton = canManage ? (
+  // Everyone can add a bill; a member's waits for approval.
+  const addButton = (
     <Button onClick={() => setDialog({ type: "bill" })}>
       <Plus aria-hidden /> Add bill
     </Button>
-  ) : null;
+  );
 
   return (
     <>
@@ -165,16 +172,18 @@ export function BillsManager({
         title="Bills"
         description="What the household owes, what has been paid, and what is overdue."
         actions={
-          canManage ? (
-            <>
+          <>
+            {canManage ? (
               <Button variant="outline" disabled={pending} onClick={() => run(() => generateBillsAction(month))}>
                 <CalendarPlus aria-hidden /> Generate {formatMonth(month).split(" ")[0]} bills
               </Button>
-              {addButton}
-            </>
-          ) : null
+            ) : null}
+            {addButton}
+          </>
         }
       />
+
+      <BillApprovals bills={submitted} payments={submittedPayments} canManage={canManage} />
 
       <div className="mb-4">{nav}</div>
 
@@ -361,8 +370,8 @@ export function BillsManager({
         </TabsContent>
       </Tabs>
 
-      {dialog?.type === "bill" ? <BillDialog bill={dialog.bill} members={members} today={today} onClose={close} /> : null}
-      {dialog?.type === "pay" ? <PaymentDialog instance={dialog.instance} today={today} onClose={close} /> : null}
+      {dialog?.type === "bill" ? <BillDialog bill={dialog.bill} members={members} today={today} needsApproval={!canManage} onClose={close} /> : null}
+      {dialog?.type === "pay" ? <PaymentDialog instance={dialog.instance} today={today} needsApproval={!canManage} onClose={close} /> : null}
       {dialog?.type === "history" ? (
         <PaymentHistoryDialog instance={dialog.instance} canVoid={canManage} onClose={close} />
       ) : null}

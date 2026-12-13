@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { fundTestFamily } from "./fund";
 import { adminDb } from "@/lib/firebase/admin";
 import { AppError } from "@/lib/errors";
 import { writeAudit, listAudit, AUDIT_PAGE_SIZE } from "@/lib/data/audit";
@@ -77,6 +78,7 @@ describe("settings", () => {
 });
 
 describe("savings goals", () => {
+  beforeAll(() => fundTestFamily());
   let goalId: string;
   let baseline: number;
 

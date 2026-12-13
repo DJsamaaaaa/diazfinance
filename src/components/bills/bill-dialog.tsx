@@ -24,11 +24,14 @@ export function BillDialog({
   bill,
   members,
   today,
+  needsApproval = false,
   onClose,
 }: {
   bill?: BillRecord;
   members: { id: string; name: string }[];
   today: string;
+  /** A member's new bill waits for the administrator before it counts. */
+  needsApproval?: boolean;
   onClose: () => void;
 }) {
   const editing = Boolean(bill);
@@ -54,6 +57,7 @@ export function BillDialog({
             {editing
               ? "Changes apply to this and future months. Months already part-paid keep what was owed."
               : "Monthly bills create a new line each month. One-time bills are due once."}
+            {needsApproval ? " The administrator has to approve it before it appears in the bills list." : ""}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -162,7 +166,7 @@ export function BillDialog({
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel
             </Button>
-            <SubmitButton>{editing ? "Save changes" : "Add bill"}</SubmitButton>
+            <SubmitButton>{editing ? "Save changes" : needsApproval ? "Send for approval" : "Add bill"}</SubmitButton>
           </DialogFooter>
         </form>
       </DialogContent>

@@ -5,6 +5,8 @@ import { env } from "@/lib/env";
 import { AppError } from "@/lib/errors";
 import { iso } from "@/lib/firebase/serialize";
 import { writeAudit } from "@/lib/data/audit";
+import { getOpeningBalance } from "@/lib/data/balance";
+import { reserveFunds } from "@/lib/data/funds";
 import { getFamilyMember } from "@/lib/data/family-members";
 import { assertCanModify, memberForWrite, type Actor } from "@/lib/finance/access";
 import { formatPeso } from "@/lib/money";
@@ -58,18 +60,21 @@ export async function createExpense(actor: Actor, input: ExpenseInput): Promise<
   const paidBy = memberForWrite(actor, input.paidBy, "expenses");
   await requireActiveMember(paidBy);
   const ref = col().doc();
-  await ref.set({
-    familyId: env.familyId,
-    name: input.name,
-    category: input.category,
-    amount: input.amount,
-    date: input.date,
-    paidBy,
-    description: input.description,
-    createdBy: actor.uid,
-    createdByName: actor.fullName,
-    createdAt: FieldValue.serverTimestamp(),
-    updatedAt: FieldValue.serverTimestamp(),
+  await adminDb().runTransaction(async (t) => {
+    await reserveFunds(t, input.amount, input.date);
+    t.set(ref, {
+      familyId: env.familyId,
+      name: input.name,
+      category: input.category,
+      amount: input.amount,
+      date: input.date,
+      paidBy,
+      description: input.description,
+      createdBy: actor.uid,
+      createdByName: actor.fullName,
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
   });
   await writeAudit(actor, {
     action: "create",
@@ -86,14 +91,24 @@ export async function updateExpense(actor: Actor, id: string, input: ExpenseInpu
   assertCanModify(actor, existing);
   const paidBy = memberForWrite(actor, input.paidBy, "expenses");
   if (paidBy !== existing.paidBy) await requireActiveMember(paidBy);
-  await col().doc(id).update({
-    name: input.name,
-    category: input.category,
-    amount: input.amount,
-    date: input.date,
-    paidBy,
-    description: input.description,
-    updatedAt: FieldValue.serverTimestamp(),
+  // Only the extra money needs to be available. An expense dated before the opening balance
+  // was never counted, so moving it after that date spends its whole amount.
+  const opening = await getOpeningBalance();
+  const counted = (date: string, amount: number) => (opening.date && date < opening.date ? 0 : amount);
+  await adminDb().runTransaction(async (t) => {
+    const snap = await t.get(col().doc(id));
+    if (!snap.exists) throw new AppError("Expense not found.");
+    const extra = counted(input.date, input.amount) - counted(snap.data()!.date, snap.data()!.amount);
+    await reserveFunds(t, extra, input.date);
+    t.update(col().doc(id), {
+      name: input.name,
+      category: input.category,
+      amount: input.amount,
+      date: input.date,
+      paidBy,
+      description: input.description,
+      updatedAt: FieldValue.serverTimestamp(),
+    });
   });
   await writeAudit(actor, {
     action: "update",
